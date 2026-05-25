@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskVault | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard-page">
+        <nav class="topbar app-topbar">
+            <div>
+                <p class="eyebrow">TaskVault</p>
+                <h1>Welcome, {{ user['name'] }}</h1>
+            </div>
+            <a class="logout-btn" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack dashboard-flashes">
+                    {% for category, message in messages %}
+                        <p class="flash {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="project-hero">
+            <div>
+                <p class="eyebrow">Private Productivity App</p>
+                <h2>Manage your daily work after secure login.</h2>
+                <p>Every user gets a separate task list. Tasks are connected with your account, so another logged-in user cannot see or change your data.</p>
+            </div>
+            <div class="profile-box">
+                <span>Signed in as</span>
+                <strong>{{ user['email'] }}</strong>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span>Total Tasks</span>
+                <strong>{{ total_tasks }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Pending</span>
+                <strong>{{ pending_tasks }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Completed</span>
+                <strong>{{ completed_tasks }}</strong>
+            </article>
+        </section>
+
+        <section class="workspace-grid">
+            <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+                <div>
+                    <p class="eyebrow">New Task</p>
+                    <h2>Add Work</h2>
+                </div>
+
+                <label for="title">Task title</label>
+                <input type="text" id="title" name="title" placeholder="Example: Complete Flask project" required>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Short details about this task"></textarea>
+
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+
+                <button type="submit">Add Task</button>
+            </form>
+
+            <section class="task-list-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Your Tasks</p>
+                        <h2>Today Board</h2>
+                    </div>
+                </div>
+
+                {% if tasks %}
+                    <div class="task-list">
+                        {% for task in tasks %}
+                            <article class="task-item {% if task['is_done'] %}is-done{% endif %}">
+                                <div class="task-main">
+                                    <div class="task-title-row">
+                                        <h3>{{ task['title'] }}</h3>
+                                        <span class="priority priority-{{ task['priority']|lower }}">{{ task['priority'] }}</span>
+                                    </div>
+                                    {% if task['description'] %}
+                                        <p>{{ task['description'] }}</p>
+                                    {% endif %}
+                                    <small>Created: {{ task['created_at'] }}</small>
+                                </div>
+
+                                <div class="task-actions">
+                                    <form action="{{ url_for('toggle_task', task_id=task['id']) }}" method="POST">
+                                        <button type="submit" class="ghost-btn">
+                                            {% if task['is_done'] %}Undo{% else %}Done{% endif %}
+                                        </button>
+                                    </form>
+                                    <form action="{{ url_for('delete_task', task_id=task['id']) }}" method="POST">
+                                        <button type="submit" class="danger-btn">Delete</button>
+                                    </form>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No tasks yet</h3>
+                        <p>Add your first task from the form. It will appear here and stay private to your login.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>
